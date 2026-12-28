@@ -1,0 +1,293 @@
+import { useEffect, useState } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
+import axios from 'axios';
+import { Clock, CheckCircle2, ShieldCheck, ArrowLeft, Loader2 } from 'lucide-react';
+
+/* =========================================================
+   CONSULTATION PACKAGES (MATCHES BACKEND PRICING TIERS)
+   ========================================================= */
+const PACKAGES = [
+  {
+    id: '30mins',
+    title: '30 Mins+ Strategy Call',
+    price: 10000,
+    priceText: '₦10,000',
+    description: 'Fast bug triage, tech stack validation, or quick code review.',
+  },
+  {
+    id: '1hour',
+    title: '1 Hour+ Architecture Deep-Dive',
+    price: 20000,
+    priceText: '₦20,000',
+    popular: true,
+    description: 'System design, AWS/Docker setup, database modeling, or MVP roadmap.',
+  },
+  {
+    id: '1hour30mins',
+    title: '1 Hour 30 Mins+ VIP Audit',
+    price: 25000,
+    priceText: '₦25,000',
+    description: 'Complete codebase & scaling audit (Kafka, Redis, Elasticsearch bottlenecks).',
+  },
+];
+
+export default function BookingPage() {
+  const [searchParams] = useSearchParams();
+  const [selectedTier, setSelectedTier] = useState('1hour');
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    whatsapp: '',
+    preferredDate: '',
+    notes: '',
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [verifying, setVerifying] = useState(false);
+  const [confirmedBooking, setConfirmedBooking] = useState(null);
+
+  /* =========================================================
+     VERIFY PAYMENT AUTOMATICALLY WHEN FLUTTERWAVE REDIRECTS BACK
+     ========================================================= */
+  useEffect(() => {
+    const status = searchParams.get('status');
+    const tx_ref = searchParams.get('tx_ref');
+    const transaction_id = searchParams.get('transaction_id');
+
+    if (status === 'verify' && tx_ref && transaction_id) {
+      setVerifying(true);
+      axios
+        .get(`/api/flutterwave/verify/${tx_ref}?transaction_id=${transaction_id}`)
+        .then((res) => {
+          if (res.data.success) {
+            setConfirmedBooking(res.data.booking);
+          } else {
+            setError('Payment could not be verified.');
+          }
+        })
+        .catch((err) => {
+          setError(err.response?.data?.error || 'Verification failed.');
+        })
+        .finally(() => setVerifying(false));
+    }
+  }, [searchParams]);
+
+  /* =========================================================
+     INITIALIZE FLUTTERWAVE CHECKOUT
+     ========================================================= */
+  const handleCheckout = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const res = await axios.post('/api/flutterwave/initialize', {
+        ...form,
+        tier: selectedTier,
+      });
+
+      if (res.data.paymentLink) {
+        window.location.href = res.data.paymentLink;
+      }
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to start payment.');
+      setLoading(false);
+    }
+  };
+
+  /* =========================================================
+     LOADING SPINNER DURING PAYMENT VERIFICATION
+     ========================================================= */
+  if (verifying) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center px-4">
+        <Loader2 className="w-12 h-12 text-emerald-400 animate-spin mb-4" />
+        <h2 className="text-2xl font-bold">Confirming Your Flutterwave Payment...</h2>
+        <p className="text-slate-400 mt-1">Please wait a moment while we generate your receipt.</p>
+      </div>
+    );
+  }
+
+  /* =========================================================
+     SUCCESS RECEIPT SCREEN AFTER PAYMENT
+     ========================================================= */
+  if (confirmedBooking) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center px-4 py-16">
+        <div className="max-w-lg w-full bg-slate-900 border border-emerald-500/40 rounded-3xl p-8 text-center space-y-5 shadow-2xl">
+          <CheckCircle2 className="w-16 h-16 text-emerald-400 mx-auto" />
+          <h2 className="text-3xl font-extrabold">Consultation Confirmed!</h2>
+          <p className="text-slate-300">
+            Thank you, <strong className="text-white">{confirmedBooking.name}</strong>. Your payment of{' '}
+            <strong className="text-emerald-400">₦{confirmedBooking.amount.toLocaleString()}</strong> has been received.
+          </p>
+          <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-left text-sm space-y-2">
+            <p><span className="text-slate-400">Package:</span> {confirmedBooking.durationLabel}</p>
+            <p><span className="text-slate-400">Preferred Time:</span> {confirmedBooking.preferredDate}</p>
+            <p><span className="text-slate-400">Reference:</span> {confirmedBooking.tx_ref}</p>
+          </div>
+          <p className="text-xs text-slate-400">
+            A confirmation receipt has been sent to {confirmedBooking.email}. I will reach out on WhatsApp shortly.
+          </p>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-6 py-3 rounded-xl transition"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back to Portfolio
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const activePlan = PACKAGES.find((p) => p.id === selectedTier);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 py-14 px-4">
+      <div className="max-w-5xl mx-auto">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-emerald-400 mb-6">
+          <ArrowLeft className="w-4 h-4" /> Back to Portfolio
+        </Link>
+
+        <div className="mb-10">
+          <h1 className="text-3xl md:text-5xl font-extrabold text-white">
+            Book a 1-on-1 Developer Consultation
+          </h1>
+          <p className="text-slate-400 mt-2">
+            Choose your session length below and complete secure Naira payment via Flutterwave.
+          </p>
+        </div>
+
+        {/* =========================================================
+            STEP 1: PACKAGE SELECTION CARDS
+            ========================================================= */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+          {PACKAGES.map((pkg) => {
+            const isSelected = selectedTier === pkg.id;
+            return (
+              <button
+                key={pkg.id}
+                type="button"
+                onClick={() => setSelectedTier(pkg.id)}
+                className={`text-left p-6 rounded-2xl border transition relative ${
+                  isSelected
+                    ? 'bg-emerald-950/30 border-emerald-400 shadow-lg shadow-emerald-500/10'
+                    : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                }`}
+              >
+                {pkg.popular && (
+                  <span className="absolute -top-3 right-4 bg-emerald-500 text-slate-950 text-xs font-extrabold px-3 py-0.5 rounded-full">
+                    MOST POPULAR
+                  </span>
+                )}
+                <div className="flex items-center gap-2 text-emerald-400 text-sm font-semibold mb-2">
+                  <Clock className="w-4 h-4" /> {pkg.title}
+                </div>
+                <div className="text-3xl font-extrabold text-white mb-2">{pkg.priceText}</div>
+                <p className="text-xs text-slate-400 leading-relaxed">{pkg.description}</p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* =========================================================
+            STEP 2: CLIENT DETAILS & FLUTTERWAVE CHECKOUT FORM
+            ========================================================= */}
+        <form
+          onSubmit={handleCheckout}
+          className="bg-slate-900 border border-slate-800 rounded-3xl p-8 max-w-2xl mx-auto space-y-5"
+        >
+          <h2 className="text-xl font-bold text-white">Your Booking Details</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Full Name</label>
+              <input
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="Jane Doe"
+                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Email Address</label>
+              <input
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="jane@example.com"
+                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 uppercase mb-1.5">
+                WhatsApp Number
+              </label>
+              <input
+                type="tel"
+                required
+                value={form.whatsapp}
+                onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+                placeholder="+234 801 234 5678"
+                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 uppercase mb-1.5">
+                Preferred Date & Time (WAT)
+              </label>
+              <input
+                type="datetime-local"
+                required
+                value={form.preferredDate}
+                onChange={(e) => setForm({ ...form, preferredDate: e.target.value })}
+                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-300 uppercase mb-1.5">
+              What would you like to discuss? (Optional)
+            </label>
+            <textarea
+              rows="3"
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="Briefly describe your app, architecture challenge, or goals..."
+              className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+
+          {error && (
+            <p className="text-sm text-rose-400 bg-rose-500/10 border border-rose-500/30 p-3 rounded-xl">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-slate-950 font-extrabold py-4 rounded-xl text-base transition shadow-lg shadow-emerald-500/20"
+          >
+            {loading
+              ? 'Redirecting to Flutterwave...'
+              : `Pay ${activePlan?.priceText} Now via Flutterwave`}
+          </button>
+
+          <p className="text-xs text-slate-400 flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" /> Secured by Flutterwave (Cards, Bank Transfer & USSD)
+          </p>
+        </form>
+      </div>
+    </div>
+  );
+}
