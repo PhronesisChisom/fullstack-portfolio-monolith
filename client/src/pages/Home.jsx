@@ -26,7 +26,7 @@ import TestimonialMarquee from '../components/TestimonialMarquee';
 const WHATSAPP_NUMBER = '2347049233324'; // Replace with your WhatsApp number (no + sign)
 const PHONE_DISPLAY = '+234 704 923 3324'; // Replace with your display phone number
 const PROFILE_IMAGE = 
-  'https://res.cloudinary.com/acy5cuqd/image/upload/f_auto,q_auto,w_1000/v1798475198/profile-picture.jpg';
+  'https://res.cloudinary.com/acy5cuqd/image/upload/c_fill,g_face,f_auto,q_auto,w_800,h_800/v1798475198/profile-picture.jpg';
 const SOCIAL_LINKS = {
   linkedin: 'https://www.linkedin.com/in/phronesis-chisom-w-ekeh-23386b16b/',
   facebook: 'https://www.facebook.com/PhronesisChisom',
@@ -112,11 +112,11 @@ export default function Home() {
   };
 
   return (
-    <div className="bg-slate-950 text-slate-100">
+       <div className="bg-slate-950 text-slate-100">
       {/* =========================================================
           SECTION 1: HERO & PROFILE PICTURE
           ========================================================= */}
-      <section id="hero" className="max-w-6xl mx-auto px-4 pt-16 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <section id="hero" className="max-w-6xl mx-auto px-4 pt-12 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div className="lg:col-span-7 space-y-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -149,10 +149,9 @@ export default function Home() {
               rel="noreferrer"
               className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-semibold px-6 py-3.5 rounded-xl transition"
             >
-            <MessageCircle className="w-5 h-5 text-emerald-400" />
+              <MessageCircle className="w-5 h-5 text-emerald-400" />
               WhatsApp Me
             </a>
-
           </div>
 
           <div className="pt-2 flex items-center gap-6 text-sm text-slate-400">
@@ -165,14 +164,30 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Profile Picture */}
-        <div className="lg:col-span-5 flex justify-center">
-          <div className="relative">
-            <div className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-emerald-500 to-indigo-500 opacity-30 blur-xl" />
+        {/* Profile Picture with Orbiting Light Beam */}
+        <div className="lg:col-span-5 flex justify-center lg:mt-2">
+          <div
+            style={{ position: 'relative' }}
+            className="w-72 h-72 md:w-80 md:h-80 rounded-3xl overflow-hidden bg-slate-900 shadow-2xl"
+          >
+            {/* Rotating Light Beam Ring */}
+            <div aria-hidden="true" className="profile-beam-ring" />
+
+            {/* Profile Picture Centered Inside the 3px Border */}
             <img
               src={PROFILE_IMAGE}
               alt="Fullstack Software Engineer Profile"
-              className="relative w-72 h-72 md:w-80 md:h-80 object-cover rounded-3xl border-2 border-emerald-400/50 shadow-2xl"
+              style={{
+                position: 'absolute',
+                top: '3px',
+                left: '3px',
+                width: 'calc(100% - 6px)',
+                height: 'calc(100% - 6px)',
+                objectFit: 'cover',
+                objectPosition: 'center',
+                zIndex: 10,
+              }}
+              className="rounded-[21px] bg-slate-950 block"
             />
           </div>
         </div>
