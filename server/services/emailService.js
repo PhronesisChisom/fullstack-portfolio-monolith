@@ -5,21 +5,25 @@ import nodemailer from 'nodemailer';
    ========================================================= */
 const BRAND_NAME = 'Chisom Wisdom Ekeh | Fullstack Engineer';
 const WHATSAPP_LINK = 'https://wa.me/2347049233324';
-// Replace with your Cloudinary profile or tech banner URL if desired
 const EMAIL_HEADER_IMAGE =
   'https://res.cloudinary.com/acy5cuqd/image/upload/q_auto,w_1200/v1798474747/samples/people/jazz.jpg';
 
 const createTransporter = () => {
   if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    throw new Error('EMAIL_USER or EMAIL_PASS is missing in your .env file');
+    throw new Error('EMAIL_USER or EMAIL_PASS is missing in environment variables');
   }
 
   return nodemailer.createTransport({
-    service: 'gmail',
+    host: 'https://gmail.com',
+    port: 465,
+    secure: true,
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS,
     },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   });
 };
 

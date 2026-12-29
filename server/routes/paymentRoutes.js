@@ -41,7 +41,7 @@ router.post('/initialize', async (req, res) => {
         ? `${req.protocol}://${req.get('host')}`
         : process.env.CLIENT_URL;
 
-        const flwResponse = await axios.post(
+    const flwResponse = await axios.post(
       'https://api.flutterwave.com/v3/payments',
       {
         tx_ref,
@@ -109,7 +109,12 @@ router.get('/verify/:tx_ref', async (req, res) => {
       booking.status = 'PAID';
       booking.flw_id = String(data.id);
       await booking.save();
-      await sendBookingConfirmation(booking);
+
+      // Send executive confirmation emails asynchronously so the receipt renders immediately
+      sendBookingConfirmation(booking).catch((mailErr) =>
+        console.error('Booking Email Error:', mailErr.message)
+      );
+
       return res.json({ success: true, booking });
     }
 
@@ -137,7 +142,10 @@ router.post('/webhook', async (req, res) => {
         booking.status = 'PAID';
         booking.flw_id = String(payload.data.id);
         await booking.save();
-        await sendBookingConfirmation(booking);
+
+        sendBookingConfirmation(booking).catch((mailErr) =>
+          console.error('Webhook Email Error:', mailErr.message)
+        );
       }
     }
 

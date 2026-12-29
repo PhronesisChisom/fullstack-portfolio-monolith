@@ -12,7 +12,11 @@ router.post('/', async (req, res) => {
     }
 
     const lead = await ContactLead.create({ name, email, subject, message });
-    await sendContactNotification({ name, email, subject, message });
+
+    // Send email asynchronously so the frontend never hangs or times out
+    sendContactNotification({ name, email, subject, message }).catch((mailErr) =>
+      console.error('Contact Email Error:', mailErr.message)
+    );
 
     res.status(201).json({ success: true, message: 'Message saved and delivered!', lead });
   } catch (error) {

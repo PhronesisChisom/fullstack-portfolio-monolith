@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { Clock, CheckCircle2, ShieldCheck, ArrowLeft, Loader2 } from 'lucide-react';
+import { Clock, CheckCircle2, ShieldCheck, ArrowLeft, Loader2, CreditCard } from 'lucide-react';
 
 /* =========================================================
    CONSULTATION PACKAGES (MATCHES BACKEND PRICING TIERS)
@@ -45,6 +45,7 @@ export default function BookingPage() {
   const [error, setError] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+  
 
   /* =========================================================
      VERIFY PAYMENT AUTOMATICALLY WHEN FLUTTERWAVE REDIRECTS BACK
@@ -54,22 +55,27 @@ export default function BookingPage() {
     const tx_ref = searchParams.get('tx_ref');
     const transaction_id = searchParams.get('transaction_id');
 
-    if (status === 'verify' && tx_ref && transaction_id) {
+    if (status !== 'verify' || !tx_ref || !transaction_id) return;
+
+    const verifyPayment = async () => {
       setVerifying(true);
-      axios
-        .get(`/api/flutterwave/verify/${tx_ref}?transaction_id=${transaction_id}`)
-        .then((res) => {
-          if (res.data.success) {
-            setConfirmedBooking(res.data.booking);
-          } else {
-            setError('Payment could not be verified.');
-          }
-        })
-        .catch((err) => {
-          setError(err.response?.data?.error || 'Verification failed.');
-        })
-        .finally(() => setVerifying(false));
-    }
+      try {
+        const res = await axios.get(
+          `/api/flutterwave/verify/${tx_ref}?transaction_id=${transaction_id}`
+        );
+        if (res.data.success) {
+          setConfirmedBooking(res.data.booking);
+        } else {
+          setError('Payment could not be verified.');
+        }
+      } catch (err) {
+        setError(err.response?.data?.error || 'Verification failed.');
+      } finally {
+        setVerifying(false);
+      }
+    };
+
+    verifyPayment();
   }, [searchParams]);
 
   /* =========================================================
@@ -139,8 +145,7 @@ export default function BookingPage() {
       </div>
     );
   }
-
-  const activePlan = PACKAGES.find((p) => p.id === selectedTier);
+    const activePlan = PACKAGES.find((p) => p.id === selectedTier) || PACKAGES[1];
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-14 px-4">
@@ -276,11 +281,23 @@ export default function BookingPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-slate-950 font-extrabold py-4 rounded-xl text-base transition shadow-lg shadow-emerald-500/20"
+            className="w-full inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-70 text-slate-950 font-extrabold py-4 rounded-xl text-lg transition shadow-lg shadow-emerald-500/25"
           >
-            {loading
-              ? 'Redirecting to Flutterwave...'
-              : `Pay ${activePlan?.priceText} Now via Flutterwave`}
+            {loading ? (
+              <>
+                Processing Payment
+                <span className="loading-dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </>
+            ) : (
+              <>
+                <CreditCard className="w-5 h-5" />
+                Pay {activePlan.priceText} Now via Flutterwave
+              </>
+            )}
           </button>
 
           <p className="text-xs text-slate-400 flex items-center justify-center gap-1.5">

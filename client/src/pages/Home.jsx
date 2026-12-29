@@ -435,13 +435,27 @@ export default function Home() {
                 </p>
               )}
 
-              <button
+                <button
                 type="submit"
                 disabled={status.loading}
-                className="w-full inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-slate-950 font-bold py-3.5 rounded-xl transition"
+                className="w-full inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-70 text-slate-950 font-bold py-3.5 rounded-xl transition"
               >
-                {status.loading ? 'Sending...' : 'Send Message'} <Send className="w-4 h-4" />
+                {status.loading ? (
+                  <>
+                    Sending Message
+                    <span className="loading-dots" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    Send Message <Send className="w-4 h-4" />
+                  </>
+                )}
               </button>
+
             </form>
           </div>
 
