@@ -15,7 +15,7 @@ const sendBrevoEmail = async ({ to, replyTo, subject, htmlContent }) => {
   }
 
   await axios.post(
-    'https://brevo.com',
+    'https://api.brevo.com/v3/smtp/email',
     {
       sender: { name: BRAND_NAME, email: process.env.EMAIL_USER },
       to: [{ email: to }],
