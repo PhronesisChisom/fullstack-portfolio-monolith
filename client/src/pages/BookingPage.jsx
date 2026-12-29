@@ -45,7 +45,7 @@ export default function BookingPage() {
   const [error, setError] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
-  
+
 
   /* =========================================================
      VERIFY PAYMENT AUTOMATICALLY WHEN FLUTTERWAVE REDIRECTS BACK
@@ -278,14 +278,14 @@ export default function BookingPage() {
             </p>
           )}
 
-          <button
+    <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-70 text-slate-950 font-extrabold py-4 rounded-xl text-lg transition shadow-lg shadow-emerald-500/25"
+            className="w-full flex items-center justify-center gap-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-70 text-slate-950 font-extrabold px-4 py-3.5 sm:py-4 rounded-xl text-base sm:text-lg text-center leading-snug transition shadow-lg shadow-emerald-500/25"
           >
             {loading ? (
               <>
-                Processing Payment
+                <span>Processing Payment</span>
                 <span className="loading-dots" aria-hidden="true">
                   <span />
                   <span />
@@ -294,8 +294,8 @@ export default function BookingPage() {
               </>
             ) : (
               <>
-                <CreditCard className="w-5 h-5" />
-                Pay {activePlan.priceText} Now via Flutterwave
+                <CreditCard className="w-5 h-5 shrink-0" />
+                <span>Pay {activePlan.priceText} Now via Flutterwave</span>
               </>
             )}
           </button>
