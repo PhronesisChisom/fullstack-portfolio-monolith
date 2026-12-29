@@ -167,7 +167,11 @@ export default function Home() {
         {/* Profile Picture with Orbiting Light Beam */}
         <div className="lg:col-span-5 flex justify-center lg:mt-2">
           <div
-            style={{ position: 'relative' }}
+            style={{
+              position: 'relative',
+              isolation: 'isolate',
+              WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+            }}
             className="w-72 h-72 md:w-80 md:h-80 rounded-3xl overflow-hidden bg-slate-900 shadow-2xl"
           >
             {/* Rotating Light Beam Ring */}

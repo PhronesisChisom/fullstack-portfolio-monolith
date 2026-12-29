@@ -145,11 +145,23 @@ export default function BookingPage() {
       </div>
     );
   }
-    const activePlan = PACKAGES.find((p) => p.id === selectedTier) || PACKAGES[1];
+      const activePlan = PACKAGES.find((p) => p.id === selectedTier) || PACKAGES[1];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 py-14 px-4">
-      <div className="max-w-5xl mx-auto">
+    <div className="relative min-h-screen bg-slate-950 text-slate-100 py-14 px-4 overflow-hidden">
+      {/* Zoomed-In Faded World Map Background */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden"
+      >
+        <img
+          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/BlankMap-World.svg/960px-BlankMap-World.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20261213121733"
+          alt=""
+          className="w-full h-full object-cover scale-160 opacity-40 invert select-none"
+        />
+      </div>
+
+      <div className="relative z-10 max-w-5xl mx-auto">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-emerald-400 mb-6">
           <ArrowLeft className="w-4 h-4" /> Back to Portfolio
         </Link>
@@ -174,10 +186,10 @@ export default function BookingPage() {
                 key={pkg.id}
                 type="button"
                 onClick={() => setSelectedTier(pkg.id)}
-                className={`text-left p-6 rounded-2xl border transition relative ${
+                className={`text-left p-6 rounded-2xl border transition relative backdrop-blur-sm ${
                   isSelected
-                    ? 'bg-emerald-950/30 border-emerald-400 shadow-lg shadow-emerald-500/10'
-                    : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                    ? 'bg-emerald-950/50 border-emerald-400 shadow-lg shadow-emerald-500/10'
+                    : 'bg-slate-900/85 border-slate-800 hover:border-slate-700'
                 }`}
               >
                 {pkg.popular && (
@@ -200,7 +212,7 @@ export default function BookingPage() {
             ========================================================= */}
         <form
           onSubmit={handleCheckout}
-          className="bg-slate-900 border border-slate-800 rounded-3xl p-8 max-w-2xl mx-auto space-y-5"
+          className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-3xl p-8 max-w-2xl mx-auto space-y-5 shadow-2xl"
         >
           <h2 className="text-xl font-bold text-white">Your Booking Details</h2>
 
@@ -213,7 +225,7 @@ export default function BookingPage() {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Jane Doe"
-                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -225,7 +237,7 @@ export default function BookingPage() {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="jane@example.com"
-                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>
@@ -241,7 +253,7 @@ export default function BookingPage() {
                 value={form.whatsapp}
                 onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
                 placeholder="+234 801 234 5678"
-                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -254,7 +266,7 @@ export default function BookingPage() {
                 required
                 value={form.preferredDate}
                 onChange={(e) => setForm({ ...form, preferredDate: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>
@@ -268,7 +280,7 @@ export default function BookingPage() {
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="Briefly describe your app, architecture challenge, or goals..."
-              className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
+              className="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-white focus:outline-none focus:border-emerald-500"
             />
           </div>
 
@@ -278,25 +290,25 @@ export default function BookingPage() {
             </p>
           )}
 
-    <button
+          <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-70 text-slate-950 font-extrabold px-4 py-3.5 sm:py-4 rounded-xl text-base sm:text-lg text-center leading-snug transition shadow-lg shadow-emerald-500/25"
+            className="w-full block bg-emerald-500 hover:bg-emerald-600 disabled:opacity-70 text-slate-950 font-extrabold px-4 py-3.5 sm:py-4 rounded-xl text-base sm:text-lg text-center leading-snug transition shadow-lg shadow-emerald-500/25"
           >
             {loading ? (
-              <>
-                <span>Processing Payment</span>
+              <span className="inline-flex items-center justify-center">
+                Processing Payment
                 <span className="loading-dots" aria-hidden="true">
                   <span />
                   <span />
                   <span />
                 </span>
-              </>
+              </span>
             ) : (
-              <>
-                <CreditCard className="w-5 h-5 shrink-0" />
-                <span>Pay {activePlan.priceText} Now via Flutterwave</span>
-              </>
+              <span>
+                <CreditCard className="w-5 h-5 inline-block align-middle mr-2 -mt-0.5" />
+                Pay {activePlan.priceText} Now via Flutterwave
+              </span>
             )}
           </button>
 
