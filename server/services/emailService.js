@@ -1,28 +1,36 @@
-import nodemailer from 'nodemailer';
+import axios from 'axios';
 
 /* =========================================================
    EDITABLE EMAIL BRANDING DETAILS
    ========================================================= */
 const BRAND_NAME = 'Chisom Wisdom Ekeh | Fullstack Engineer';
-const WHATSAPP_LINK = 'https://wa.me/2347049233324';
+const WHATSAPP_LINK = 'https://wa.me/2347049233324'; // Replace with your WhatsApp link
 const EMAIL_HEADER_IMAGE =
   'https://res.cloudinary.com/acy5cuqd/image/upload/q_auto,w_1200/v1798474747/samples/people/jazz.jpg';
 
-const createTransporter = () => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    throw new Error('EMAIL_USER or EMAIL_PASS is missing in environment variables');
+// Send HTML Email via Brevo HTTPS API (Works 100% on Render Free Tier)
+const sendBrevoEmail = async ({ to, replyTo, subject, htmlContent }) => {
+  if (!process.env.BREVO_API_KEY || !process.env.EMAIL_USER) {
+    throw new Error('BREVO_API_KEY or EMAIL_USER is missing in environment variables');
   }
 
-  return nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
+  await axios.post(
+    'https://brevo.com',
+    {
+      sender: { name: BRAND_NAME, email: process.env.EMAIL_USER },
+      to: [{ email: to }],
+      ...(replyTo ? { replyTo: { email: replyTo } } : {}),
+      subject,
+      htmlContent,
     },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
-  });
+    {
+      headers: {
+        'api-key': process.env.BREVO_API_KEY,
+        'Content-Type': 'application/json',
+      },
+      timeout: 10000,
+    }
+  );
 };
 
 // Reusable Executive HTML Wrapper
@@ -99,8 +107,6 @@ const buildEmailLayout = ({ badge, title, subtitle, bannerImage, bodyHtml, ctaTe
 
 // 1. Direct Contact Form Notification Email (Sent to You)
 export const sendContactNotification = async ({ name, email, subject, message }) => {
-  const transporter = createTransporter();
-
   const html = buildEmailLayout({
     badge: 'New Project Inquiry',
     title: `Message from ${name}`,
@@ -131,19 +137,15 @@ export const sendContactNotification = async ({ name, email, subject, message })
     ctaUrl: `mailto:${email}?subject=Re: ${encodeURIComponent(subject || 'Your Project Inquiry')}`,
   });
 
-  await transporter.sendMail({
-    from: `"${BRAND_NAME}" <${process.env.EMAIL_USER}>`,
+  await sendBrevoEmail({
     to: process.env.EMAIL_USER,
     replyTo: email,
     subject: `New Portfolio Inquiry: ${subject || name}`,
-    html,
+    htmlContent: html,
   });
 };
-
 // 2. Paid Consultation Confirmation Emails (Sent to You AND the Client)
 export const sendBookingConfirmation = async (booking) => {
-  const transporter = createTransporter();
-
   const summaryTable = `
     <table width="100%" cellpadding="10" cellspacing="0" style="background-color:#0f172a; border-radius:12px; border:1px solid #334155; margin:16px 0;">
       <tr>
@@ -187,14 +189,13 @@ export const sendBookingConfirmation = async (booking) => {
       }
     `,
     ctaText: `Message ${booking.name} on WhatsApp`,
-    ctaUrl: `https://wa.me/${booking.whatsapp.replace(/[^0-9]/g, '')}`,
+    ctaUrl: `https://wa.me{booking.whatsapp.replace(/[^0-9]/g, '')}`,
   });
 
-  await transporter.sendMail({
-    from: `"Consultation Booking" <${process.env.EMAIL_USER}>`,
+  await sendBrevoEmail({
     to: process.env.EMAIL_USER,
     subject: `PAID Consultation (${booking.durationLabel}) - ${booking.name}`,
-    html: adminHtml,
+    htmlContent: adminHtml,
   });
 
   // B. Client Receipt & Confirmation Email (To the Client)
@@ -216,10 +217,9 @@ export const sendBookingConfirmation = async (booking) => {
     ctaUrl: WHATSAPP_LINK,
   });
 
-  await transporter.sendMail({
-    from: `"${BRAND_NAME}" <${process.env.EMAIL_USER}>`,
+  await sendBrevoEmail({
     to: booking.email,
     subject: `Consultation Confirmed (${booking.durationLabel}) - ${BRAND_NAME}`,
-    html: clientHtml,
+    htmlContent: clientHtml,
   });
 };
